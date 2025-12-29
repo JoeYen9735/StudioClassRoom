@@ -1,0 +1,13 @@
+{
+    "MODE": "download_send",
+    "URLS": [],
+    "IDS": ["UUYpGVJSZOpYYueS4-EyOy8A"],
+    "EMAIL": {
+        "account": "13831692186@163.com",
+        "password": null,
+        "to_addr": "13831692186@163.com",
+        "chunk_size_mb": null,  
+        "timeout_multiplier": null,  
+        "wait_multiplier": null      
+    }
+}

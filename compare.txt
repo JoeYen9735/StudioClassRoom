@@ -1,0 +1,73 @@
+┌───────────────┐                 ┌───────────────┐
+│   舊版流程     │                 │   新版流程     │
+└───────┬───────┘                 └───────┬───────┘
+        │                                   │
+        ▼                                   ▼
+  分卷大小固定 (30MB)                 分卷大小依 OS 調整
+  → Win10 容易超過限制                • Win10 → 28MB
+                                      • Win11 → 35MB
+                                      • Replit/Linux → 30MB
+        │                                   │
+        ▼                                   ▼
+  密碼來源：只讀 config.json           密碼來源：Secrets → config.json → 手動輸入
+  → Replit 無法安全讀取                • Replit → EMAIL_PASSWORD (Secrets)
+                                      • Win10/Win11 → config.json
+        │                                   │
+        ▼                                   ▼
+  TLS 設定：單一 TLS_CLIENT           TLS 設定：依 OS 調整
+  → Win10 握手失敗                     • Win10 → TLSv1.2 + SECLEVEL=1
+  → Replit 無法寄送                    • Win11/Linux → TLS_CLIENT
+                                      • Fallback → TLSv1.2
+        │                                   │
+        ▼                                   ▼
+  等待策略：固定 sleep                智能等待策略
+  → 容易觸發 163 流量限制              • 根據寄送耗時、檔案大小、進度比例
+                                      • 加入隨機因子
+                                      • 超過 4 封/小時 → 自動暫停
+        │                                   │
+        ▼                                   ▼
+  錯誤處理：基本訊息                  錯誤處理：完整 fallback
+  → SSL 錯誤直接失敗                   • SSL 錯誤 → 改用 TLSv1.2
+  → SMTP 流量限制無提示                • SMTP 550 → 提示等待/減少分卷
+                                      • 檔案過大 → 提示調整分卷
+        │                                   │
+        ▼                                   ▼
+   [結束：Win10/Replit 寄送失敗]       [結束：三環境寄送成功]
+
+舊版流程 (失敗)                         新版 send_split.py (成功)
+──────────────────────────────────────────────────────────────
+[開始]                                [開始]
+   │                                      │
+   ├─ 檔案分割：固定大小 (30MB)           ├─ 檔案分割：依 OS 調整
+   │                                      │   • Win10 → 28MB
+   │                                      │   • Win11 → 35MB
+   │                                      │   • Replit/Linux → 30MB
+   │                                      │
+   ├─ 密碼來源：只讀 config.json           ├─ 密碼來源：Secrets → config.json → 手動輸入
+   │                                      │   • Replit → EMAIL_PASSWORD (Secrets)
+   │                                      │   • Win10/Win11 → config.json
+   │                                      │
+   ├─ TLS 設定：單一 TLS_CLIENT           ├─ TLS 設定：依 OS 調整
+   │   → Win10 握手失敗                   │   • Win10 → TLSv1.2 + SECLEVEL=1
+   │   → Replit 無法寄送                  │   • Win11/Linux → TLS_CLIENT
+   │                                      │   • Fallback → TLSv1.2
+   │                                      │
+   ├─ 等待策略：固定 sleep                ├─ 等待策略：智能等待
+   │   → 連續寄送觸發 163 流量限制         │   • 根據寄送耗時、檔案大小、進度比例
+   │                                      │   • 加入隨機因子
+   │                                      │   • 超過 4 封/小時 → 自動暫停
+   │                                      │
+   ├─ 錯誤處理：基本訊息                  ├─ 錯誤處理：完整 fallback
+   │   → SSL 錯誤直接失敗                 │   • SSL 錯誤 → 改用 TLSv1.2
+   │   → SMTP 流量限制無提示              │   • SMTP 550 → 提示等待/減少分卷
+   │                                      │   • 檔案過大 → 提示調整分卷
+   │                                      │
+[結束：Win10/Replit 寄送失敗]            [結束：三環境寄送成功]
+
+TLS 協議只是大方向，真正的握手成功與否取決於 cipher 套件。
+
+在程式裡記錄 server.sock.cipher()，能讓你清楚知道不同環境用的是哪個 cipher。
+
+未來除錯時，只要比對 cipher 差異，就能快速判斷是 系統 SSL 庫問題 還是 伺服器限制。
+
+163郵箱支持「+號標記」： 13831692186+studio@163.com 會送到 13831692186@163.com 但系統會視為不同的收件人 避免觸發自我抄送的雙重顯示

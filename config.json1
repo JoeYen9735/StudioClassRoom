@@ -1,0 +1,24 @@
+{
+    "MODE": "download_send",
+    "URLS": [],
+    "IDS": ["UUYpGVJSZOpYYueS4-EyOy8A"],
+    "EMAIL": {
+        "account": "13831692186@163.com",
+        "password": "GKn87jQc4aqxLNAG",
+        "to_addr": "13831692186@163.com",
+        "chunk_size_mb": 30
+    }
+}
+{
+    "MODE": "download_send",
+    "URLS": [],
+    "IDS": ["UUYpGVJSZOpYYueS4-EyOy8A"],
+    "EMAIL": {
+        "account": "13831692186@163.com",
+        "password": "你的授權碼",
+        "to_addr": "13831692186@163.com",
+        "chunk_size_mb": null,  // 設為null使用系統推薦，或指定大小
+        "timeout_multiplier": null,  // 設為null使用系統優化
+        "wait_multiplier": null      // 設為null使用系統優化
+    }
+}

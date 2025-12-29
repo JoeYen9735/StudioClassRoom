@@ -1,0 +1,26 @@
+# Python 編譯暫存檔
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 分卷檔案 (避免推送寄送用的分卷)
+*.part*
+
+# 下載的 MP4/MP3 檔案 (避免 repo 太大)
+downloads/
+split/
+*.mp4
+*.mp3
+
+# Replit / VS Code / 系統暫存檔
+.replit
+.vscode/
+*.log
+.DS_Store
+
+# urls.txt 可選 (如果你不想推送每日網址清單)
+urls.txt
+163mailbox.txt
+.env
+config.json
